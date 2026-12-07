@@ -1174,7 +1174,7 @@ class GameServer:
         return False
     
     def updateServerReference(self, serverref: str, serverdesc: str, serverurl: str = '', serverondemand: bool = False, serverlaststatus: str = ''):
-        log.debug(f'updateServerReference() - Updating reference in {self.parent.parent.mode} for server {serverref} - {serverdesc} - {serverurl}')
+        log.debug(f'updateServerReference() - Updating reference in {self.parent.mode} for server {serverref} - {serverdesc} - {serverurl}')
         if serverref in self.current_serverrefs() and serverref not in [None, '']:
             self.allServers.pop(self.current_serverrefs().index(serverref))
         self.allServers.append((serverref, serverdesc, serverurl,serverondemand,serverlaststatus))
