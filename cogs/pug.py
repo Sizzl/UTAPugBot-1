@@ -854,7 +854,9 @@ class GameServer:
                             ondemand = True
                         else:
                             ondemand = False
-                        self.updateServerReference(server['serverref'],server['servername'],'',ondemand)
+                        if ('serverurl' not in server):
+                            server['serverurl'] = ''
+                        self.updateServerReference(server['serverref'],server['servername'],server['serverurl'],ondemand)
                         if 'serverdefault' in server.keys():
                             self.gameServerRef = server['serverref']
                 else:
@@ -1172,6 +1174,7 @@ class GameServer:
         return False
     
     def updateServerReference(self, serverref: str, serverdesc: str, serverurl: str = '', serverondemand: bool = False, serverlaststatus: str = ''):
+        log.debug(f'updateServerReference() - Updating reference in {self.parent.parent.mode} for server {serverref} - {serverdesc} - {serverurl}')
         if serverref in self.current_serverrefs() and serverref not in [None, '']:
             self.allServers.pop(self.current_serverrefs().index(serverref))
         self.allServers.append((serverref, serverdesc, serverurl,serverondemand,serverlaststatus))
@@ -1249,6 +1252,7 @@ class GameServer:
                         break
 
                 if serverDefaultPresent:
+                    log.debug(f'validateServers - Default server present and responding in API response, updating local server list with {len(info)} servers.')
                     # Default is present and working, re-iterate through list and populate local var
                     # Populate only those either online now, or that are "cloudManaged" on-demand servers
                     self.allServers = []
@@ -4372,7 +4376,7 @@ class PUG(commands.Cog):
         else:
             await ctx.send(f'Selected server **{idx}** could not be activated.')
 
-    @commands.hybrid_command(aliases=['refreshservers'])
+    @commands.hybrid_command(aliases=['refreshservers','rs'])
     @commands.check(admin.hasManagerRole_Check)
     @commands.check(isPugInProgress_Warn)
     async def adminrefreshservers(self, ctx):
@@ -4383,6 +4387,9 @@ class PUG(commands.Cog):
             for channelId, mode, pug in list(self.getAllActivePugs()):
                 if not pug.pugLocked:
                     pug.gameServer.allServers = self.cachedServers
+                    log.debug(f'adminrefreshservers() - Server refresh updated servers in channel {channelId} for mode {mode}.')
+                else:
+                    log.debug(f'adminrefreshservers() - Skipping server refresh for locked pug in channel {channelId} for mode {mode}.')
             if len(self.pugInfo.gameServer.gameServerRotation) > 0:
                 await ctx.send('Server list refreshed. Check whether the server rotation is still valid.')
             else:
@@ -5468,7 +5475,7 @@ class PUG(commands.Cog):
         self.lastPokeTime = datetime.now()
         await ctx.send(f'Poking those signed (you will be unable to poke again for 60 seconds): {targetPug.format_all_players(number=False, mention=True)}')
 
-    @commands.hybrid_command(aliases = ['serverlist'])
+    @commands.hybrid_command(aliases = ['serverlist','ls'])
     @commands.guild_only()
     async def listservers(self, ctx):
         await ctx.send(self.pugInfo.gameServer.format_showall_servers)

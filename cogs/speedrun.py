@@ -78,7 +78,8 @@ class Speedrun(commands.Cog):
 
     def is_admin():
         async def predicate(ctx):
-            if ctx.author.id in self.admins:
+            cog = ctx.cog
+            if cog and ctx.author.id in cog.admins:
                 return True
             raise CheckFailure("You do not have permission to use this command.")
         return commands.check(predicate)
