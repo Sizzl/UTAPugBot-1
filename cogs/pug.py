@@ -1007,7 +1007,9 @@ class GameServer:
             'matchLength': len(maps),
             'maxPlayers': numPlayers,
             'specLimit': self.numSpectators,
+            'redTeam': 'Red',
             'redPass': self.redPassword,
+            'blueTeam': 'Blue',
             'bluePass': self.bluePassword,
             'specPass': self.spectatorPassword,
             'maplist': maps,
@@ -2177,14 +2179,16 @@ class AssaultPug(PugTeams):
                             'scorered': redScore,
                             'scoreblue': blueScore
                         }
-                        m['capred'] = {
-                            'id': m['teamred'][0],
-                            'volunteered': False # adjust when capmode 3 is supported
-                        }
-                        m['capblue'] ={
-                            'id': m['teamblue'][0],
-                            'volunteered': False # adjust when capmode 3 is supported
-                        }
+                        if len(m['teamred']):
+                            m['capred'] = {
+                                'id': m['teamred'][0],
+                                'volunteered': False # adjust when capmode 3 is supported
+                            }
+                        if len(m['teamblue']):
+                            m['capblue'] ={
+                                'id': m['teamblue'][0],
+                                'volunteered': False # adjust when capmode 3 is supported
+                            }
                         x['games'].append(m)
                         if hasEnded:
                             rkData = self.applyRankedScoring(rkData, mode, m)
@@ -4338,7 +4342,7 @@ class PUG(commands.Cog):
                     pass # consider differentiating between locks for players and servers by iterating over tempQueuedPlayers
                 await self.processPugStatus(ctx, pug=targetPug)
         else:
-            await ctx.send(f'Selected server **{idx}** could not be activated.')
+            await ctx.send(f'Selected server **{idx}** could not be activated (PL={targetPug.pugLocked}).')
     
     @commands.hybrid_command(aliases=['startserver'])
     @commands.check(admin.hasManagerRole_Check)
