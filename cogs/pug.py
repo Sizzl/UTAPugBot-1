@@ -4316,7 +4316,7 @@ class PUG(commands.Cog):
             await ctx.send('No active pug found for the specified mode in this channel.')
             return
         if targetPug.pugLocked != True and targetPug.gameServer.useServer(svindex,targetPug.captainsReady): # auto start eligible servers when caps are ready
-            await ctx.send(f'Server was activated by an admin for {mode} - {targetPug.gameServer.format_current_serveralias}.')
+            await ctx.send(f'Server was activated by an admin for {targetPug.mode} - {targetPug.gameServer.format_current_serveralias}.')
             targetPug.gameServer.utQueryConsoleWatermark = targetPug.gameServer.format_new_watermark
             if targetPug.gameServer.gameServerState in ('N/A','N/AN/A'):
                 # Check whether server is being changed when captains are already ready
@@ -4378,6 +4378,11 @@ class PUG(commands.Cog):
     async def adminrefreshservers(self, ctx):
         """Refreshes the server list within the available pool. Admin only"""
         if self.pugInfo.gameServer.validateServers():
+            self.cachedServers = self.pugInfo.gameServer.allServers
+            self.cachedServersTime = datetime.now()
+            for channelId, mode, pug in list(self.getAllActivePugs()):
+                if not pug.pugLocked:
+                    pug.gameServer.allServers = self.cachedServers
             if len(self.pugInfo.gameServer.gameServerRotation) > 0:
                 await ctx.send('Server list refreshed. Check whether the server rotation is still valid.')
             else:
